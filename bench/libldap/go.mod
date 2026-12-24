@@ -4,7 +4,7 @@
 // "Performance".
 module github.com/go-authn/ldap/bench/libldap
 
-go 1.27.4
+go 1.27.5
 
 require github.com/go-authn/ldap v0.12.0
 
