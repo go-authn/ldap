@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -30,12 +30,17 @@ jobs:
       # client from this same module can agree with it about a misreading of
       # the protocol and both be wrong -- which is exactly how the library
       # this replaces evaluated (uid=svc-*-prod) as (uid=svc-*) and its own
-      # client reported the same answer. macOS ships ldapsearch; Windows has
-      # none, and those tests skip there.
+      # client reported the same answer. Windows has no ldapsearch, and those
+      # tests skip there.
       - name: ldap-utils
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y ldap-utils
       - run: go vet ./...
+      # No macOS lane: nothing here is specific to darwin. vet type-checks the
+      # darwin build, test files included.
+      - name: vet for darwin
+        if: matrix.os == 'ubuntu-latest'
+        run: GOOS=darwin GOARCH=arm64 go vet ./...
       - name: gofmt
         if: matrix.os == 'ubuntu-latest'
         shell: bash
